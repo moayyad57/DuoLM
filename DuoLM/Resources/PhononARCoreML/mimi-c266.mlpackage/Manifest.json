@@ -1,0 +1,18 @@
+{
+  "fileFormatVersion": "1.0.0",
+  "itemInfoEntries": {
+    "2f6bc00e-2e70-4eda-a7d9-25050e692459": {
+      "author": "ptts-coreml",
+      "description": "CoreML Model Specification",
+      "name": "model.mlmodel",
+      "path": "com.apple.CoreML/model.mlmodel"
+    },
+    "f38b62e5-9400-46cd-b021-f9990901981f": {
+      "author": "ptts-coreml",
+      "description": "CoreML Model Weights",
+      "name": "weights",
+      "path": "com.apple.CoreML/weights"
+    }
+  },
+  "rootModelIdentifier": "2f6bc00e-2e70-4eda-a7d9-25050e692459"
+}

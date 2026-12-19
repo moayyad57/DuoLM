@@ -1,0 +1,10 @@
+LinuxImage/work/
+.build/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.DS_Store
+PaylinkLocal.plist
+Config.local.xcconfig
+*.ipa
+*.xcarchive

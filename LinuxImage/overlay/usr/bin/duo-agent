@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runs commands the app asks for. One line in = one job id; the script and its output go through /mnt/phone.
+P=/mnt/phone
+cd /root
+echo READY
+while read -r verb id limit; do
+  case "$verb" in
+    RUN)
+      case "$id" in *[!a-zA-Z0-9-]*|"") echo "DONE $id 125"; continue;; esac
+      find "$P" -name 'job-*.out' -mmin +2 -exec rm -f {} \; 2>/dev/null
+      (
+        . /etc/profile >/dev/null 2>&1
+        cd /root
+        timeout "${limit:-120}" sh "$P/job-$id.sh" </dev/null >"/tmp/job-$id.out" 2>&1
+        rc=$?
+        tail -c 60000 "/tmp/job-$id.out" > "$P/job-$id.out"
+        rm -f "/tmp/job-$id.out" "$P/job-$id.sh"
+        echo "DONE $id $rc" > /dev/ttyS1
+      ) &
+      ;;
+    PING) echo PONG;;
+  esac
+done

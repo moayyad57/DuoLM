@@ -1,0 +1,7 @@
+"NSMicrophoneUsageDescription" = "Speak to the model instead of typing. Speech is understood on your phone.";
+"NSSpeechRecognitionUsageDescription" = "Turns your speech into text, on the phone itself.";
+"NSCalendarsFullAccessUsageDescription" = "So the agent can read your events and add the ones you ask for.";
+"NSRemindersFullAccessUsageDescription" = "So the agent can add the reminders you ask for.";
+"NSCameraUsageDescription" = "Only to turn the flashlight on.";
+"NSLocalNetworkUsageDescription" = "So your other devices can use the model or preview local web apps hosted on this phone.";
+"NSPhotoLibraryAddUsageDescription" = "To save generated images to your Photos library when you request it.";

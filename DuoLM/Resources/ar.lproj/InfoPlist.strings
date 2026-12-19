@@ -1,0 +1,7 @@
+"NSMicrophoneUsageDescription" = "تكلّم مع النموذج بدل الكتابة. الصوت يُفهم على جوالك.";
+"NSSpeechRecognitionUsageDescription" = "يحوّل كلامك إلى نص على الجوال نفسه.";
+"NSCalendarsFullAccessUsageDescription" = "حتى يقرأ الوكيل مواعيدك ويضيف ما تطلبه.";
+"NSRemindersFullAccessUsageDescription" = "حتى يضيف الوكيل التذكيرات التي تطلبها.";
+"NSCameraUsageDescription" = "لتشغيل الكشاف فقط.";
+"NSLocalNetworkUsageDescription" = "حتى تستخدم أجهزتك الأخرى النموذج أو معاينة التطبيقات المحلية من هذا الجوال.";
+"NSPhotoLibraryAddUsageDescription" = "لحفظ الصور المولّدة في ألبوم الصور عند طلبك ذلك.";

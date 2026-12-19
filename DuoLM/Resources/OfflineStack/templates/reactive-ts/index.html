@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تطبيق تفاعلي (Svelte + TypeScript Style) — DuoLM</title>
+<link rel="stylesheet" href="/_duo/duo-ui.css">
+</head>
+<body>
+<div class="duo-container">
+  <div class="duo-header">
+    <div>
+      <h1 class="duo-title"><span data-icon="code" data-size="24"></span> تطبيق تفاعلي • TypeScript + Router</h1>
+      <p class="duo-subtitle">حالة تفاعلية بأسلوب Svelte وتنقل متعدد الصفحات بأسلوب Next.js — يعمل مباشرة بدون Node.js</p>
+    </div>
+    <div class="duo-tabs">
+      <button class="duo-tab active" data-route="/" onclick="nav.go('/')"><span data-icon="home" data-size="14"></span> الرئيسية</button>
+      <button class="duo-tab" data-route="/counter" onclick="nav.go('/counter')"><span data-icon="zap" data-size="14"></span> الحالة</button>
+      <button class="duo-tab" data-route="/api" onclick="nav.go('/api')"><span data-icon="server" data-size="14"></span> محاكي API</button>
+    </div>
+  </div>
+  <div id="outlet"></div>
+</div>
+
+<script src="/_duo/duo-icons.js"></script>
+<script src="/_duo/duo-reactive.js"></script>
+<script type="text/duots">
+interface AppState {
+  count: number;
+  note: string;
+}
+
+const s: AppState = DuoApp.state({ count: 1, note: "جاهز للعمل بدون إنترنت" }, () => {
+  nav.render();
+});
+
+function addCount(delta: number): void {
+  s.count = s.count + delta;
+  DuoApp.toast("العداد الآن: " + s.count);
+}
+
+function showDialog(): void {
+  DuoApp.modal({
+    title: "نافذة تفاعلية",
+    bodyHTML: `<p style="color:var(--duo-quiet)">هذا الكود كُتب بصيغة <code>&lt;script type="text/duots"&gt;</code> وتم تحويله وتشغيله مباشرةً على المتصفح بدون Webpack أو Vite!</p>`,
+    actions: [{ label: "ممتاز", variant: "success" }]
+  });
+}
+
+const nav = DuoApp.router({
+  "/": () => `
+    <div class="duo-grid-3">
+      <div class="duo-card"><span data-icon="zap" data-size="22"></span><h3>سرعة فورية</h3><p class="duo-subtitle">يعمل مباشرة على معالج iPhone ARM64 بدون انتظار npm أو build.</p></div>
+      <div class="duo-card"><span data-icon="layers" data-size="22"></span><h3>توجيه متعدد الصفحات</h3><p class="duo-subtitle">تنقل سلس بين الصفحات بأسلوب Next.js App Router.</p></div>
+      <div class="duo-card"><span data-icon="shield" data-size="22"></span><h3>أوفلاين 100%</h3><p class="duo-subtitle">لا يعتمد على أي CDN أو اتصال خارجي.</p></div>
+    </div>
+    <div class="duo-card duo-mt duo-between">
+      <div><strong>جرّب النافذة المنبثقة (Modal)</strong><p class="duo-subtitle">${s.note}</p></div>
+      <button class="duo-btn primary" onclick="showDialog()">افتح النافذة</button>
+    </div>`,
+  "/counter": () => `
+    <div class="duo-card" style="text-align:center;padding:30px">
+      <span class="duo-badge green">Svelte-style Reactive State</span>
+      <div style="font-size:3.5rem;font-weight:900;margin:14px 0">${s.count}</div>
+      <div class="duo-row" style="justify-content:center">
+        <button class="duo-btn" onclick="addCount(-1)">− 1</button>
+        <button class="duo-btn success" onclick="addCount(1)">+ 1</button>
+        <button class="duo-btn accent" onclick="addCount(5)">+ 5</button>
+      </div>
+    </div>`,
+  "/api": () => `
+    <div class="duo-card">
+      <strong>محاكي نقاط API (بديل خفيف لـ uvicorn)</strong>
+      <p class="duo-subtitle duo-mb">يعمل محلياً بدون خادم ثقيل — ويمكنك ربطه بـ <code>DuoSQL</code> لحفظ البيانات في SQLite.</p>
+      <div class="duo-item"><code>GET /api/health</code><span class="duo-badge green">200 OK</span></div>
+      <div class="duo-item duo-mt"><code>GET /api/items</code><span class="duo-badge blue">SQLite Ready</span></div>
+      <pre style="direction:ltr;background:var(--duo-bg);padding:12px;border-radius:10px;font-size:0.78rem;overflow:auto">{ "status": "ok", "runtime": "DuoLM ARM64 Offline", "count": ${s.count} }</pre>
+    </div>`
+}, "#outlet");
+</script>
+</body>
+</html>

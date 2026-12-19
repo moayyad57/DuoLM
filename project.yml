@@ -1,0 +1,60 @@
+name: DuoLM
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: '27.1'
+  developmentLanguage: ar
+  createIntermediateGroups: true
+  groupSortPosition: top
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+packages:
+  DuoCore:
+    path: Packages/DuoCore
+  LlamaSwift:
+    url: https://github.com/mattt/llama.swift
+    exactVersion: 3.2.0
+targets:
+  DuoLM:
+    type: application
+    platform: iOS
+    sources:
+    - path: DuoLM
+      excludes:
+      - Resources/Linux
+      - Info.plist
+      - DuoLM.entitlements
+    - path: DuoLM/Resources/Linux
+      type: folder
+      buildPhase: resources
+    - path: NOTICES.md
+      buildPhase: resources
+    dependencies:
+    - package: DuoCore
+    - package: LlamaSwift
+    - sdk: AppIntents.framework
+    settings:
+      base:
+        INFOPLIST_FILE: DuoLM/Info.plist
+        CODE_SIGN_ENTITLEMENTS: DuoLM/DuoLM.entitlements
+        TARGETED_DEVICE_FAMILY: '1'
+        SWIFT_VERSION: '5.0'
+        SUPPORTS_MACCATALYST: false
+        SUPPORTED_PLATFORMS: iphoneos
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: '1.0'
+        CURRENT_PROJECT_VERSION: '1'
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: true
+        GENERATE_INFOPLIST_FILE: false
+schemes:
+  DuoLM:
+    build:
+      targets:
+        DuoLM: all
+    run:
+      config: Release
+    archive:
+      config: Release

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuoLM — Offline AI Assistant &amp; Linux Workbench for iPhone Duo</title>
+<meta name="description" content="DuoLM is a free, open-source iOS app running GGUF LLMs, offline Arabic TTS, Alpine Linux 3.22, and an interactive web-app studio 100% on-device on iPhone Duo.">
+<style>
+  :root {
+    --ground:#000000;
+    --panel:#111114;
+    --raised:#1b1b20;
+    --hairline:#2a2a31;
+    --ink:#f5f5f7;
+    --quiet:#9e9ea8;
+    --red:#f0353f;
+    --green:#30d158;
+    --amber:#ff9f0a;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--ground);
+    color:var(--ink);
+    line-height:1.68;
+    padding:20px 16px 72px;
+  }
+  .wrap { max-width:1100px; margin:0 auto; }
+  a { color:var(--green); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  .hero {
+    text-align:center;
+    padding:56px 24px 40px;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(240,53,63,0.22), transparent 58%),
+      radial-gradient(circle at 85% 95%, rgba(48,209,88,0.12), transparent 50%),
+      var(--panel);
+    border:1px solid var(--hairline);
+    border-radius:28px;
+    margin-bottom:24px;
+  }
+  .logo-img { width:220px; max-width:65%; height:auto; margin:0 auto 18px; display:block; }
+  .pill-row { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:18px; }
+  .pill {
+    font-size:12.5px; font-weight:600; color:var(--quiet);
+    background:var(--raised); border:1px solid var(--hairline);
+    padding:5px 12px; border-radius:999px;
+  }
+  .pill.green { color:var(--green); border-color:rgba(48,209,88,0.35); background:rgba(48,209,88,0.1); }
+  .pill.red { color:#ff646c; border-color:rgba(240,53,63,0.35); background:rgba(240,53,63,0.1); }
+  .hero h1 { font-size:clamp(28px,4.4vw,44px); font-weight:800; line-height:1.2; letter-spacing:-0.02em; margin-bottom:14px; }
+  .hero p.lead { max-width:740px; margin:0 auto 26px; color:#c8c8d2; font-size:16.5px; }
+  .cta-row { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-bottom:24px; }
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-weight:700; font-size:15px; padding:12px 22px; border-radius:14px;
+    border:1px solid transparent; transition:transform .15s, opacity .15s; text-decoration:none;
+  }
+  .btn:hover { opacity:.92; transform:translateY(-1px); text-decoration:none; }
+  .btn.red { background:var(--red); color:#fff; }
+  .btn.light { background:var(--ink); color:var(--ground); }
+  .btn.ghost { background:var(--raised); color:var(--ink); border-color:var(--hairline); }
+  .nav { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding-top:12px; border-top:1px solid var(--hairline); }
+  .nav a { color:var(--quiet); font-size:13px; padding:5px 12px; border-radius:10px; background:var(--raised); border:1px solid transparent; }
+  .nav a:hover { color:var(--ink); border-color:var(--hairline); text-decoration:none; }
+
+  section {
+    background:var(--panel);
+    border:1px solid var(--hairline);
+    border-radius:26px;
+    padding:30px 26px;
+    margin-bottom:22px;
+  }
+  .kicker { font-size:12px; font-weight:700; color:var(--red); letter-spacing:1.2px; text-transform:uppercase; display:inline-block; margin-bottom:4px; }
+  h2 { font-size:clamp(22px,3vw,28px); letter-spacing:-0.015em; margin-bottom:8px; }
+  p.sub { color:var(--quiet); margin-bottom:20px; font-size:15px; }
+
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:22px; }
+  .stat { background:var(--panel); border:1px solid var(--hairline); border-radius:20px; padding:18px; text-align:center; }
+  .stat .num { font-size:28px; font-weight:800; color:var(--ink); }
+  .stat .num.green { color:var(--green); }
+  .stat .num.red { color:var(--red); }
+  .stat .lbl { font-size:13px; color:var(--quiet); margin-top:2px; }
+
+  .feat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+  .feat { background:var(--raised); border:1px solid var(--hairline); border-radius:18px; padding:18px; }
+  .feat .tag { font-size:11.5px; font-weight:700; color:var(--green); margin-bottom:6px; display:inline-block; }
+  .feat h3 { font-size:16px; margin-bottom:6px; }
+  .feat p { color:#c2c2cc; font-size:14px; line-height:1.6; }
+
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:16px; }
+  figure { background:var(--raised); border:1px solid var(--hairline); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; }
+  figure img { width:100%; height:auto; display:block; background:#09090b; }
+  figcaption { padding:12px 14px; font-size:13.5px; color:#d0d0d8; border-top:1px solid var(--hairline); }
+  figcaption strong { color:var(--ink); display:block; margin-bottom:2px; }
+
+  .example-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .example { background:var(--raised); border:1px solid var(--hairline); border-radius:18px; padding:18px; }
+  .example h3 { font-size:16px; margin-bottom:8px; }
+  .example p { font-size:14px; color:#c8c8d2; margin-bottom:10px; }
+  pre {
+    background:#09090b; border:1px solid var(--hairline); border-radius:12px;
+    padding:14px; overflow-x:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.6; color:#d8f8e0;
+  }
+  code {
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:var(--raised); border:1px solid var(--hairline);
+    padding:1px 6px; border-radius:6px; font-size:0.88em;
+  }
+
+  .table-wrap { overflow-x:auto; border:1px solid var(--hairline); border-radius:16px; background:var(--raised); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:12px 14px; text-align:left; border-bottom:1px solid var(--hairline); white-space:nowrap; }
+  th { background:#151519; color:var(--quiet); font-weight:700; font-size:12.5px; }
+  tr:last-child td { border-bottom:none; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  .badge-temp { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+  .t-normal { background:rgba(48,209,88,0.14); color:var(--green); }
+  .t-warm { background:rgba(255,159,10,0.14); color:var(--amber); }
+  .t-hot { background:rgba(240,53,63,0.14); color:#ff646c; }
+
+  .bars { margin-top:18px; display:grid; gap:12px; }
+  .bar-row { display:grid; grid-template-columns:250px 1fr 96px; gap:12px; align-items:center; font-size:13.5px; }
+  .bar-track { height:14px; background:#09090b; border:1px solid var(--hairline); border-radius:999px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--green),#58f080); }
+  .bar-val { text-align:right; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--green); }
+
+  .donate-box {
+    background:linear-gradient(135deg, rgba(240,53,63,0.16), rgba(17,17,20,0.98) 60%);
+    border:1px solid rgba(240,53,63,0.45);
+    border-radius:26px;
+    padding:32px 26px;
+    display:grid;
+    grid-template-columns:1.35fr 0.65fr;
+    gap:24px;
+    align-items:center;
+  }
+  .price-card { background:var(--raised); border:1px solid var(--hairline); border-radius:20px; padding:22px; text-align:center; }
+  .price { font-size:34px; font-weight:800; color:var(--ink); margin:6px 0; }
+  .pay-methods { font-size:12.5px; color:var(--quiet); margin-top:10px; }
+
+  ul.clean { padding-left:20px; color:#c8c8d2; font-size:14.5px; display:grid; gap:6px; }
+  footer { text-align:center; color:var(--quiet); font-size:13.5px; padding:24px 12px 0; border-top:1px solid var(--hairline); margin-top:26px; }
+
+  @media (max-width:760px) {
+    .gallery, .donate-box { grid-template-columns:1fr; }
+    .bar-row { grid-template-columns:1fr; gap:4px; }
+    .bar-val { text-align:left; }
+    th, td { white-space:normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <img class="logo-img" src="images/duolm-on-dark.png" alt="DuoLM">
+    <div class="pill-row">
+      <span class="pill green">100% On-Device &amp; Offline</span>
+      <span class="pill">iOS 27.1+ • iPhone Duo</span>
+      <span class="pill">MIT Open Source</span>
+      <span class="pill">14 Languages</span>
+      <span class="pill red">Free Forever</span>
+    </div>
+    <h1>On-Device AI Assistant &amp;<br>Agentic Linux Workbench</h1>
+    <p class="lead">
+      <strong>DuoLM</strong> runs <code>GGUF</code> language models via <code>llama.cpp</code>, offline Arabic voice via <code>phonon-40m-ar</code>, a sandboxed <strong>Alpine Linux 3.22</strong> terminal, and a dark-mode web-app studio completely locally on <strong>iPhone Duo</strong> — zero accounts, zero tracking, zero subscriptions.
+    </p>
+    <div class="cta-row">
+      <a class="btn red" href="https://payment.paylink.sa/pay/product/31882371000120581" target="_blank" rel="noopener">Support DuoLM (18 SAR • Paylink)</a>
+      <a class="btn light" href="https://github.com/moayyad57/DuoLM" target="_blank" rel="noopener">Source on GitHub</a>
+      <a class="btn ghost" href="#screenshots">Screenshots</a>
+      <a class="btn ghost" href="mailto:Contact@mkh.sa">Contact@mkh.sa</a>
+    </div>
+    <nav class="nav">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#examples">Agentic Examples</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#support">Support</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#license">License</a>
+    </nav>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="num green">18.5 tok/s</div>
+      <div class="lbl">Peak measured speed (Qwen3.5-4B)</div>
+    </div>
+    <div class="stat">
+      <div class="num">0 KB</div>
+      <div class="lbl">Sent to developer servers</div>
+    </div>
+    <div class="stat">
+      <div class="num">14</div>
+      <div class="lbl">World languages (RTL / LTR)</div>
+    </div>
+    <div class="stat">
+      <div class="num red">131 MB</div>
+      <div class="lbl">Compressed IPA size</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <span class="kicker">Features</span>
+    <h2>Built for Dual-Screen On-Device AI</h2>
+    <p class="sub">Designed around iPhone Duo's unfolded canvas with real-time memory and thermal safeguards.</p>
+    <div class="feat-grid">
+      <div class="feat">
+        <span class="tag">llama.cpp + Metal GPU</span>
+        <h3>Local GGUF Models</h3>
+        <p>Download models from Hugging Face or import from Files with live <code>tok/s</code>, RAM, thermal state, and Light/Moderate fit badges.</p>
+      </div>
+      <div class="feat">
+        <span class="tag">phonon-40m-ar • Core ML</span>
+        <h3>Offline Arabic Voice Mode</h3>
+        <p>Instant on-device Arabic TTS using the bundled <code>phonon-40m-ar</code> Core ML weights via <code>xn-ptts</code> with natural barge-in.</p>
+      </div>
+      <div class="feat">
+        <span class="tag">Alpine Linux 3.22 • v86.wasm</span>
+        <h3>Built-In Sandboxed Linux</h3>
+        <p>Pre-installed offline with <code>Python 3.12</code>, <code>SQLite 3</code>, <code>jq</code>, <code>Flask</code>, <code>Jinja2</code>, <code>Requests</code>, <code>PyYAML</code>, <code>pytest</code>, <code>bash</code>, and <code>nano</code>.</p>
+      </div>
+      <div class="feat">
+        <span class="tag">OfflineStack v2 + SQLite3</span>
+        <h3>Web App &amp; Dashboard Studio</h3>
+        <p>Build and preview dark-mode <code>HTML/JS/SVG</code> apps locally via <code>duoapp://</code> and broadcast over Hotspot/Wi-Fi with an offline QR code.</p>
+      </div>
+      <div class="feat">
+        <span class="tag">Browser Harness + OCR</span>
+        <h3>Vision-Ready Agent Browser</h3>
+        <p>Embedded <code>WKWebView</code> supporting Vision screenshots, OCR, DOM references, and flexible approval rules (Ask / Smart / Always Allow).</p>
+      </div>
+      <div class="feat">
+        <span class="tag">Memory • RAG • Unsloth</span>
+        <h3>Memory, RAG &amp; Fine-Tuning Lab</h3>
+        <p>Persistent memory, local RAG collections, context compaction, and Unsloth <code>QLoRA 4-bit</code> + <code>MTP</code> training script export.</p>
+      </div>
+      <div class="feat">
+        <span class="tag">OpenAI-Compatible :8080</span>
+        <h3>Local API Server</h3>
+        <p>Use your phone's loaded model from nearby devices via <code>/v1/chat/completions</code> with a Keychain API key and always-on charger mode.</p>
+      </div>
+      <div class="feat">
+        <span class="tag">GitHub / Drive MCP</span>
+        <h3>MCP &amp; Offline Asset Vault</h3>
+        <p>Optional MCP integrations for GitHub &amp; Google Drive plus <code>OfflineAssetVault</code> for caching static web UI libraries locally.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS -->
+  <section id="screenshots">
+    <span class="kicker">Real Screenshots</span>
+    <h2>Captured Directly on iPhone Duo</h2>
+    <p class="sub">Actual English-UI captures from the unfolded inner display (<code>2853×2007</code>).</p>
+    <div class="gallery">
+      <figure>
+        <img src="images/01_chat_linux.jpg" alt="On-Device AI Chat and Alpine Linux 3.22 side by side">
+        <figcaption><strong>AI Chat + Alpine Linux 3.22</strong>Side-by-side LLM chat with <code>RAM 5,424MB</code> live telemetry and an offline Python/Flask/SQLite/jq terminal.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/02_models.jpg" alt="DuoLM GGUF Model Library with Fit Badges">
+        <figcaption><strong>Model Library &amp; Fit Badges</strong>Curated Vision &amp; Agentic GGUF models labeled <code>Light</code> or <code>Moderate</code> for comfortable thermals.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/03_local_server.jpg" alt="Local OpenAI-compatible API server">
+        <figcaption><strong>Local OpenAI API Server (:8080)</strong>Serve your loaded model over Wi-Fi with a Keychain API key and OLED-safe always-on charger mode.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/04_intelligence.jpg" alt="Memory, RAG, 14 Languages, and MCP settings">
+        <figcaption><strong>RAG, Memory, 14 Languages &amp; MCP</strong>Persistent memory, prompt engineering, Unsloth lab, instant language switching, and GitHub/Drive MCP.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- AGENTIC EXAMPLES -->
+  <section id="examples">
+    <span class="kicker">Agentic Outputs</span>
+    <h2>Real Agentic Workflows</h2>
+    <p class="sub">The agent plans tool calls, runs scripts inside Alpine Linux, builds local web apps, and verifies results.</p>
+    <div class="example-grid">
+      <div class="example">
+        <h3>1) Python Execution in Alpine Linux</h3>
+        <p>Live terminal execution streamed directly in the adjacent pane with elapsed runtime:</p>
+        <pre>[agent $] python3 /root/prime_numbers.py
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+[exit 0 • 0.9s]
+
+[agent $] duo-save
+duo-save: 3 files
+[exit 0 • 0.4s]</pre>
+      </div>
+      <div class="example">
+        <h3>2) Offline Web App Generation</h3>
+        <p>Generated HTML/JS app auto-healed with dark-mode <code>OfflineStack v2</code> and clickable preview link:</p>
+        <pre>tool: create_web_app(slug="random-codes-generator")
+→ Auto-healed with OfflineStack v2 (dark UI)
+→ Open: duoapp://app/random-codes-generator/index.html
+→ Completed in 131.6s • 18.5 tok/s • 376 tok</pre>
+      </div>
+      <div class="example">
+        <h3>3) Local OpenAI-Compatible API</h3>
+        <p>Query your phone's loaded model from a laptop on the same local Wi-Fi:</p>
+        <pre>curl http://PHONE-IP:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_DUO_API_KEY" \
+  -d '{"messages":[{"role":"user","content":"Hello"}],"stream":true}'</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCHMARK -->
+  <section id="benchmark">
+    <span class="kicker">Real Benchmark</span>
+    <h2>Measured Hardware Performance</h2>
+    <p class="sub">
+      Tested on <strong>iPhone Duo</strong> (<code>iPhone19,4</code> • <code>11.30 GB RAM</code> • <code>6 CPUs</code> • <code>iOS 27.2.1</code>) running <strong><code>Qwen3.5-4B-Q4_K_M.gguf</code></strong> (<code>~2.74 GB</code>).
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Workload</th>
+            <th>Speed</th>
+            <th>Tokens</th>
+            <th>Elapsed</th>
+            <th>RAM Used</th>
+            <th>Thermal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Idle (model loaded &amp; ready)</td>
+            <td class="mono">—</td>
+            <td class="mono">0 tok</td>
+            <td class="mono">—</td>
+            <td class="mono">5,424 MB</td>
+            <td><span class="badge-temp t-normal">Normal</span></td>
+          </tr>
+          <tr>
+            <td>Web app (<code>random-codes-generator</code>)</td>
+            <td class="mono"><strong>18.5 tok/s</strong></td>
+            <td class="mono">376 tok</td>
+            <td class="mono">131.6 s</td>
+            <td class="mono">5,271 MB</td>
+            <td><span class="badge-temp t-hot">Serious</span></td>
+          </tr>
+          <tr>
+            <td><code>Tic Tac Toe</code> + Python script</td>
+            <td class="mono"><strong>15.8 tok/s</strong></td>
+            <td class="mono">342 tok</td>
+            <td class="mono">105.0 s</td>
+            <td class="mono">5,377 MB</td>
+            <td><span class="badge-temp t-warm">Fair (Warm)</span></td>
+          </tr>
+          <tr>
+            <td>Sales dashboard (<code>OfflineStack v2</code>)</td>
+            <td class="mono"><strong>14.4 tok/s</strong></td>
+            <td class="mono">567 tok</td>
+            <td class="mono">190.4 s</td>
+            <td class="mono">5,366 MB</td>
+            <td><span class="badge-temp t-warm">Fair (Warm)</span></td>
+          </tr>
+          <tr>
+            <td><code>Alpine Linux 3.22</code> boot (<code>v86.wasm</code>)</td>
+            <td class="mono">—</td>
+            <td class="mono">—</td>
+            <td class="mono">13.0 s</td>
+            <td class="mono">WebView</td>
+            <td><span class="badge-temp t-normal">Normal</span></td>
+          </tr>
+          <tr>
+            <td>Python script / <code>duo-save</code></td>
+            <td class="mono">—</td>
+            <td class="mono">—</td>
+            <td class="mono">0.3–0.9 s</td>
+            <td class="mono">Linux VM</td>
+            <td><span class="badge-temp t-normal">Normal</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="bars">
+      <div class="bar-row">
+        <span>Web app (<code>random-codes</code>)</span>
+        <div class="bar-track"><div class="bar-fill" style="width:92.5%;"></div></div>
+        <span class="bar-val">18.5 tok/s</span>
+      </div>
+      <div class="bar-row">
+        <span><code>Tic Tac Toe</code> + Python</span>
+        <div class="bar-track"><div class="bar-fill" style="width:79%;"></div></div>
+        <span class="bar-val">15.8 tok/s</span>
+      </div>
+      <div class="bar-row">
+        <span>Sales dashboard</span>
+        <div class="bar-track"><div class="bar-fill" style="width:72%;"></div></div>
+        <span class="bar-val">14.4 tok/s</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUIREMENTS -->
+  <section id="requirements">
+    <span class="kicker">Requirements &amp; Models</span>
+    <h2>System Requirements &amp; Recommended Models</h2>
+    <p class="sub">Pick a model sized comfortably for your device's memory and thermal headroom:</p>
+    <div class="table-wrap" style="margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Model (<code>GGUF</code>)</th>
+            <th>Size</th>
+            <th>Recommended Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">unsloth/Qwen3.5-4B-GGUF (Q4_K_M)</td>
+            <td class="mono">~2.74 GB</td>
+            <td>Best overall balance for iPhone Duo: fast, strong agentic tool calling.</td>
+          </tr>
+          <tr>
+            <td class="mono">unsloth/Qwen2.5-VL-3B-Instruct-GGUF (Q4_K_M)</td>
+            <td class="mono">~1.93 GB</td>
+            <td>Vision + Agentic workloads with comfortable RAM &amp; thermals.</td>
+          </tr>
+          <tr>
+            <td class="mono">unsloth/Qwen3-1.7B-GGUF (Q4_K_M)</td>
+            <td class="mono">~1.10 GB</td>
+            <td>Ultra-light &amp; cool: instant replies and lowest battery draw.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="clean">
+      <li><strong>OS:</strong> <code>iOS 27.1</code> or newer (optimized for <code>iPhone Duo</code>).</li>
+      <li><strong>Storage:</strong> <code>~131 MB</code> compressed IPA + <code>1.5–4 GB</code> for optional downloaded models.</li>
+      <li><strong>Build from source:</strong> Mac with <code>Xcode 27.1+</code>.</li>
+    </ul>
+  </section>
+
+  <!-- SUPPORT -->
+  <section id="support" class="donate-box">
+    <div>
+      <span class="kicker">Support the Developer</span>
+      <h2>Support DuoLM Development</h2>
+      <p style="color:#d4d4de; font-size:15.5px; margin-bottom:12px;">
+        DuoLM is 100% free and open source with no ads or subscriptions. Voluntary contributions help keep the project actively maintained and improved by an independent developer.
+      </p>
+      <p style="color:var(--quiet); font-size:13.5px;">
+        Clicking below opens the secure <strong>Paylink</strong> product checkout page managed by <code>MKH | Ai</code>.
+      </p>
+    </div>
+    <div class="price-card">
+      <div style="font-size:13px; color:var(--quiet);">Support DuoLM</div>
+      <div class="price">18.00 <span style="font-size:18px; color:var(--quiet);">SAR</span></div>
+      <div style="font-size:12.5px; color:var(--quiet); margin-bottom:14px;">Adjust quantity on the checkout page</div>
+      <a class="btn red" style="width:100%;" href="https://payment.paylink.sa/pay/product/31882371000120581" target="_blank" rel="noopener">Support via Paylink</a>
+      <div class="pay-methods">mada • Apple Pay • Visa • Mastercard</div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section id="privacy">
+    <span class="kicker">Privacy Policy</span>
+    <h2>Privacy Policy</h2>
+    <p style="color:#d0d0d8; font-size:14.5px; margin-bottom:10px;">
+      <strong>DuoLM</strong> is built from the ground up on a privacy-first design:
+    </p>
+    <ul class="clean">
+      <li><strong>No Data Collection or Tracking:</strong> No account required, no analytics SDKs, no ads (<code>NSPrivacyTracking = false</code>, <code>Data Not Collected</code>).</li>
+      <li><strong>100% Local Processing:</strong> Conversations, voice audio, documents, memory, RAG collections, and SQLite databases stay exclusively on your device.</li>
+      <li><strong>Optional Network Access:</strong> Network requests occur only when you download models from Hugging Face, enable web search, configure your own MCP servers, or cache optional open-source UI libraries via <code>OfflineAssetVault</code>.</li>
+      <li><strong>Permissions:</strong> Microphone &amp; Speech Recognition (on-device Voice Mode), Calendar &amp; Reminders (only when approved for agent actions), Camera (flashlight torch only), Photo Library Add (saving generated images when you tap Save), and Local Network (optional local API server &amp; Hotspot/Wi-Fi web preview).</li>
+      <li><strong>Privacy Contact:</strong> <a href="mailto:Contact@mkh.sa">Contact@mkh.sa</a></li>
+    </ul>
+  </section>
+
+  <!-- LICENSE -->
+  <section id="license">
+    <span class="kicker">License &amp; Credits</span>
+    <h2>Copyright &amp; Open-Source Licenses</h2>
+    <ul class="clean">
+      <li><strong>Developer:</strong> <strong>Moayyad Khayyat</strong> — All rights reserved © 2026</li>
+      <li><strong>Contact:</strong> <a href="mailto:Contact@mkh.sa">Contact@mkh.sa</a></li>
+      <li><strong>App Source License:</strong> <strong>MIT License</strong> (see <code>LICENSE</code>).</li>
+      <li><strong>Bundled Arabic TTS Model:</strong> <code>sachinbaria/phonon-40m-ar</code> Core ML weights are licensed under <code>CC BY-NC 4.0</code> (free, non-commercial use only).</li>
+      <li><strong>Third-Party Software:</strong> <code>llama.cpp</code>, <code>llama.swift</code>, <code>xn-ptts</code>, <code>ml-stable-diffusion</code>, <code>v86</code>, <code>xterm.js</code>, <code>Linux kernel 6.12</code>, <code>Alpine Linux 3.22</code>, <code>Python 3.12</code>, <code>SQLite</code>, <code>jq</code>, <code>Flask</code>, <code>bash</code>, and <code>nano</code> — full texts in <code>NOTICES.md</code>.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <strong>DuoLM</strong> — Developed by Moayyad Khayyat © 2026 •
+    <a href="mailto:Contact@mkh.sa">Contact@mkh.sa</a> •
+    <a href="https://github.com/moayyad57/DuoLM" target="_blank" rel="noopener">GitHub</a> •
+    <a href="https://payment.paylink.sa/pay/product/31882371000120581" target="_blank" rel="noopener">Support</a>
+  </footer>
+
+</div>
+</body>
+</html>

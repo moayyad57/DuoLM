@@ -1,0 +1,5 @@
+DuoLM Linux. Alpine, 32-bit, in RAM.
+  apk add python3      install software
+  duo-save             keep changes after a restart
+  duo-share FILE       send a file to the Files app
+  duo-expose PORT      open a local server to the phone's network

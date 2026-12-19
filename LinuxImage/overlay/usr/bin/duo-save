@@ -1,0 +1,13 @@
+#!/bin/sh
+# Keeps everything you changed or installed, so it is there the next time Linux starts.
+set -e
+cd /
+rm -f /mnt/phone/state.tmp
+find . -xdev \( -path ./proc -o -path ./sys -o -path ./dev -o -path ./mnt -o -path ./tmp -o -path ./run -o -path ./var/cache/apk \) -prune -o \
+  \( -type f -o -type l \) -print0 2>/dev/null | xargs -0 stat -c '%Z %n' 2>/dev/null |
+  awk -v base="$(stat -c %Z /run/duo-base)" '$1 > base { sub(/^[0-9]+ /, ""); print }' > /run/duo-list || true
+if [ ! -s /run/duo-list ]; then echo "duo-save: nothing to save"; exit 0; fi
+tar czf /mnt/phone/state.tmp -T /run/duo-list
+mv /mnt/phone/state.tmp /mnt/phone/state.tar.gz
+echo "SAVED state.tar.gz" > /dev/ttyS1
+echo "duo-save: $(wc -l < /run/duo-list) files"

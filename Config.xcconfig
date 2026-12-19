@@ -1,0 +1,5 @@
+// Fill in your own values (or create a gitignored Config.local.xcconfig to override locally).
+// The bundle identifier must be yours alone, for example com.yourname.duolm
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.duolm
+DEVELOPMENT_TEAM =
+#include? "Config.local.xcconfig"

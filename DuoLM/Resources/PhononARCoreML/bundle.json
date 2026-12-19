@@ -1,0 +1,97 @@
+{
+  "built": 1797640336,
+  "conditions": {},
+  "ctx": 1200,
+  "default_voice": null,
+  "dims": {
+    "attn": 512,
+    "d": 512,
+    "ff": 2048,
+    "flow_blocks": 6,
+    "flow_d": 512,
+    "heads": 8,
+    "kv_heads": 8,
+    "layers": 9,
+    "ldim": 32,
+    "z": null
+  },
+  "eos_threshold": 4.0,
+  "files": [
+    {
+      "path": "flow-c1200.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "sha256": "5a0379ed112c689e93a951f4b6a5fb9f66bca533ec967c92c8f8453635e3482b",
+      "size": 1062901
+    },
+    {
+      "path": "flow-c1200.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "sha256": "4f8327b026d2be40c04d51190a54ec0802682d3c7e5ff1c0d34719466f1f5dfc",
+      "size": 73993920
+    },
+    {
+      "path": "flow-c1200.mlpackage/Manifest.json",
+      "sha256": "27377bc936df1fde62dccdedef05d11dd38681054489c86767056f0af51e64d1",
+      "size": 534
+    },
+    {
+      "path": "host.safetensors",
+      "sha256": "96b66c433897d8e1dcaedcbf20f1690ea9cada55f994950ba474139788410f1b",
+      "size": 8262120
+    },
+    {
+      "path": "mimi-c266.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "sha256": "6abb40adecfad1178192f05c8edbf444b7aaa54f9e441a7cea2db7288bbf1ede",
+      "size": 391337
+    },
+    {
+      "path": "mimi-c266.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "sha256": "c8c7e199a2d6b2253a0bd0a402855008e6afb67e1b4a83523acdc1498d4d4e12",
+      "size": 41182464
+    },
+    {
+      "path": "mimi-c266.mlpackage/Manifest.json",
+      "sha256": "c9d2e2d9b7e65ad7ee01dfe9a90f1b8ca89f90cbf861bb1cd32433428ab99bba",
+      "size": 534
+    },
+    {
+      "path": "tokenizer.json",
+      "sha256": "971bee545fecee3bdd96d542117c1bccab7bb2951684763d40b5beb450732845",
+      "size": 285221
+    },
+    {
+      "path": "voices/default.safetensors",
+      "sha256": "1acdb880bafaa77feba12bcf822a90e81863ed56b99050dd1080ec9854019a29",
+      "size": 256080
+    }
+  ],
+  "languages": [
+    "ar"
+  ],
+  "max_frames": 859,
+  "mimi": {
+    "compress": 2,
+    "d_model": 512,
+    "dim": 512,
+    "ff": 2048,
+    "heads": 8,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "layers": 2,
+    "ldim": 32,
+    "n_filters": 64,
+    "out_dim": 512,
+    "ratios": [
+      6,
+      5,
+      4
+    ],
+    "residual_kernel_size": 3,
+    "steps": 16
+  },
+  "mimi_window": 250,
+  "prefill_len": 200,
+  "s2s": null,
+  "temperature": 0.30000001192092896,
+  "voices": [
+    "default"
+  ]
+}

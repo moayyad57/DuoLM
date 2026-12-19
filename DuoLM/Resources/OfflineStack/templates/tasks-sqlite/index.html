@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدير المهام + SQLite — DuoLM</title>
+<link rel="stylesheet" href="/_duo/duo-ui.css">
+</head>
+<body>
+<div class="duo-container">
+  <div class="duo-header">
+    <div>
+      <h1 class="duo-title"><span data-icon="database" data-size="24"></span> مدير المهام (SQLite حقيقي)</h1>
+      <p class="duo-subtitle" id="engineBadge">جاري تهيئة قاعدة البيانات المحلية…</p>
+    </div>
+    <button class="duo-btn" onclick="exportTasks()"><span data-icon="download" data-size="16"></span> تصدير JSON</button>
+  </div>
+
+  <div class="duo-grid-2">
+    <div class="duo-card">
+      <div class="duo-row">
+        <input class="duo-input" id="taskInput" placeholder="اكتب مهمة جديدة…" style="flex:1" onkeydown="if(event.key==='Enter')addTask()">
+        <select class="duo-select" id="prioInput" style="width:120px">
+          <option value="عالية">عالية</option>
+          <option value="متوسطة" selected>متوسطة</option>
+          <option value="عادية">عادية</option>
+        </select>
+        <button class="duo-btn success" onclick="addTask()"><span data-icon="plus" data-size="16"></span> إضافة</button>
+      </div>
+      <div class="duo-row duo-mt">
+        <button class="duo-tab active" data-f="all" onclick="setFilter('all')">الكل</button>
+        <button class="duo-tab" data-f="open" onclick="setFilter('open')">المتبقية</button>
+        <button class="duo-tab" data-f="done" onclick="setFilter('done')">المكتملة</button>
+        <div class="duo-spacer"></div>
+        <span class="duo-badge" id="countBadge">0 مهام</span>
+      </div>
+      <div class="duo-list duo-mt" id="list"></div>
+    </div>
+
+    <div class="duo-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+      <strong>نسبة الإنجاز</strong>
+      <div id="ring"></div>
+      <p class="duo-subtitle" style="text-align:center">تُحفظ البيانات على جهازك مباشرةً باستخدام محرك <code>SQLite3</code> الأصلي (ARM64) بدون خادم خارجي.</p>
+    </div>
+  </div>
+</div>
+
+<script src="/_duo/duo-icons.js"></script>
+<script src="/_duo/duo-charts.js"></script>
+<script src="/_duo/duo-db.js"></script>
+<script src="/_duo/duo-reactive.js"></script>
+<script src="/_duo/duo-motion.js"></script>
+<script>
+const store = DuoDB.collection("duo_tasks_v1");
+let useSQL = false;
+let filter = "all";
+let tasks = [];
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function sqlStr(s) { return "'" + String(s).replace(/'/g, "''") + "'"; }
+
+async function init() {
+  if (DuoSQL.isNativeAvailable()) {
+    try {
+      await DuoSQL.exec("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, priority TEXT DEFAULT 'متوسطة', done INTEGER DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP);");
+      useSQL = true;
+      document.getElementById("engineBadge").textContent = "متصل بمحرك SQLite3 الأصلي على iPhone (100% أوفلاين • صفر حرارة)";
+    } catch (e) {
+      document.getElementById("engineBadge").textContent = "تخزين محلي LocalStorage (احتياطي)";
+    }
+  } else {
+    document.getElementById("engineBadge").textContent = "تخزين محلي LocalStorage";
+  }
+  await load();
+}
+
+async function load() {
+  if (useSQL) {
+    tasks = await DuoSQL.query("SELECT id, title, priority, done FROM tasks ORDER BY id DESC;");
+  } else {
+    tasks = store.list();
+  }
+  render();
+}
+
+async function addTask() {
+  const input = document.getElementById("taskInput");
+  const title = input.value.trim(); if (!title) return;
+  const prio = document.getElementById("prioInput").value;
+  if (useSQL) {
+    await DuoSQL.exec(`INSERT INTO tasks (title, priority, done) VALUES (${sqlStr(title)}, ${sqlStr(prio)}, 0);`);
+  } else {
+    store.add({ title, priority: prio, done: 0 });
+  }
+  input.value = "";
+  DuoApp.toast("تمت إضافة المهمة");
+  await load();
+}
+
+async function toggle(id, done) {
+  if (useSQL) await DuoSQL.exec(`UPDATE tasks SET done = ${done ? 0 : 1} WHERE id = ${Number(id)};`);
+  else store.update(id, { done: done ? 0 : 1 });
+  if (!done) DuoMotion.confetti();
+  await load();
+}
+
+async function del(id) {
+  if (useSQL) await DuoSQL.exec(`DELETE FROM tasks WHERE id = ${Number(id)};`);
+  else store.remove(id);
+  DuoApp.toast("تم الحذف");
+  await load();
+}
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("active", b.dataset.f === f));
+  render();
+}
+
+function render() {
+  const shown = tasks.filter(t => filter === "all" || (filter === "done" ? t.done : !t.done));
+  const doneCount = tasks.filter(t => t.done).length;
+  document.getElementById("countBadge").textContent = `${tasks.length} مهام`;
+  DuoCharts.progressRing("#ring", doneCount, Math.max(tasks.length, 1), { size: 124, color: "#30d158" });
+  document.getElementById("list").innerHTML = shown.length ? shown.map(t => `
+    <div class="duo-item">
+      <button class="duo-btn icon sm ${t.done ? 'success' : ''}" onclick="toggle('${t.id}', ${t.done ? 1 : 0})">${DuoIcons.svg(t.done ? 'check' : 'plus', 14)}</button>
+      <div style="flex:1;min-width:0">
+        <div class="${t.done ? 'duo-done' : ''}" style="font-weight:600">${esc(t.title)}</div>
+        <span class="duo-badge ${t.priority === 'عالية' ? 'red' : t.priority === 'متوسطة' ? 'amber' : 'blue'}">${esc(t.priority || 'عادية')}</span>
+      </div>
+      <button class="duo-btn icon sm ghost" onclick="del('${t.id}')">${DuoIcons.svg('trash', 15, '#ff5b64')}</button>
+    </div>`).join("") : `<div style="text-align:center;color:var(--duo-quiet);padding:20px">لا توجد مهام بعد — أضف أول مهمة بالأعلى.</div>`;
+}
+
+function exportTasks() {
+  const json = JSON.stringify(tasks, null, 2);
+  DuoApp.modal({ title: "تصدير البيانات (JSON)", bodyHTML: `<textarea class="duo-textarea" rows="10" style="direction:ltr;font-family:monospace">${esc(json)}</textarea>`, actions: [{ label: "إغلاق", variant: "primary" }] });
+}
+
+window.addEventListener("load", init);
+</script>
+</body>
+</html>

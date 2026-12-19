@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم — DuoLM Offline</title>
+<link rel="stylesheet" href="/_duo/duo-ui.css">
+</head>
+<body>
+<div class="duo-container">
+  <div class="duo-header">
+    <div>
+      <h1 class="duo-title"><span data-icon="dashboard" data-size="24"></span> لوحة التحكم الذكية</h1>
+      <p class="duo-subtitle">تعمل 100% بدون إنترنت • رسوم SVG فورية • استهلاك حرارة شبه صفري</p>
+    </div>
+    <div class="duo-row">
+      <button class="duo-btn" onclick="DuoApp.toggleTheme()"><span data-icon="sun" data-size="16"></span> المظهر</button>
+      <button class="duo-btn primary" onclick="refreshData()"><span data-icon="refresh" data-size="16"></span> تحديث البيانات</button>
+    </div>
+  </div>
+
+  <div class="duo-grid" id="kpis"></div>
+
+  <div class="duo-grid-2 duo-mt">
+    <div class="duo-card">
+      <div class="duo-between duo-mb">
+        <strong><span data-icon="trending" data-size="16"></span> الأداء الأسبوعي</strong>
+        <span class="duo-badge green">+18.4%</span>
+      </div>
+      <div id="lineChart" class="duo-chart"></div>
+    </div>
+    <div class="duo-card">
+      <div class="duo-between duo-mb">
+        <strong><span data-icon="bar" data-size="16"></span> المبيعات حسب القناة</strong>
+        <span class="duo-badge blue">آخر 6 أشهر</span>
+      </div>
+      <div id="barChart" class="duo-chart"></div>
+    </div>
+  </div>
+
+  <div class="duo-grid-2 duo-mt">
+    <div class="duo-card">
+      <strong class="duo-mb" style="display:block"><span data-icon="pie" data-size="16"></span> توزيع الموارد</strong>
+      <div id="donutChart"></div>
+    </div>
+    <div class="duo-card">
+      <div class="duo-between duo-mb">
+        <strong><span data-icon="list" data-size="16"></span> آخر العمليات</strong>
+        <input class="duo-input" id="searchBox" placeholder="ابحث…" style="max-width:170px;padding:6px 10px" oninput="renderTable()">
+      </div>
+      <div class="duo-table-wrap">
+        <table class="duo-table">
+          <thead><tr><th>المشروع</th><th>الحالة</th><th>القيمة</th></tr></thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/_duo/duo-icons.js"></script>
+<script src="/_duo/duo-charts.js"></script>
+<script src="/_duo/duo-reactive.js"></script>
+<script src="/_duo/duo-motion.js"></script>
+<script>
+let rows = [
+  { name: "تطبيق المهام SQLite", status: "مكتمل", badge: "green", val: "12,400 ر.س" },
+  { name: "منصة التقارير", status: "قيد التنفيذ", badge: "amber", val: "8,950 ر.س" },
+  { name: "لوحة تحكم المبيعات", status: "مكتمل", badge: "green", val: "15,200 ر.س" },
+  { name: "بوابة العملاء", status: "مراجعة", badge: "blue", val: "6,300 ر.س" }
+];
+
+function renderAll() {
+  const kpis = [
+    { label: "المستخدمون النشطون", val: "2,841", badge: "+12%", color: "green", icon: "users", spark: [12,18,15,24,22,30,36] },
+    { label: "الإيرادات الشهرية", val: "42,850", badge: "ر.س", color: "blue", icon: "wallet", spark: [20,25,23,31,35,33,42] },
+    { label: "نسبة الإنجاز", val: "94%", badge: "ممتاز", color: "green", icon: "checkCircle", spark: [72,78,81,85,89,92,94] },
+    { label: "استهلاك الحرارة", val: "0.2%", badge: "بارد", color: "green", icon: "cpu", spark: [1,1,0.5,0.4,0.3,0.2,0.2] }
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map((k, i) => `
+    <div class="duo-card duo-kpi">
+      <div class="duo-between">
+        <span class="duo-kpi-label">${DuoIcons.svg(k.icon, 15)} ${k.label}</span>
+        <span class="duo-badge ${k.color}">${k.badge}</span>
+      </div>
+      <div class="duo-between">
+        <span class="duo-kpi-value" id="kpi_${i}">0</span>
+        <span id="sp_${i}"></span>
+      </div>
+    </div>`).join("");
+  kpis.forEach((k, i) => {
+    DuoCharts.sparkline("#sp_" + i, k.spark);
+    const num = parseFloat(k.val.replace(/,/g, ""));
+    if (!isNaN(num)) DuoMotion.countUp("#kpi_" + i, num, { decimals: k.val.includes(".") ? 1 : 0, suffix: k.val.includes("%") ? "%" : "" });
+  });
+  DuoMotion.stagger(".duo-card", 45);
+
+  DuoCharts.line("#lineChart", [
+    { label: "سبت", value: 42 }, { label: "أحد", value: 58 }, { label: "اثنين", value: 54 },
+    { label: "ثلاثاء", value: 76 }, { label: "أربعاء", value: 71 }, { label: "خميس", value: 92 }, { label: "جمعة", value: 88 }
+  ], { color: "#30d158" });
+
+  DuoCharts.bar("#barChart", [
+    { label: "يناير", value: 28, color: "#0a84ff" }, { label: "فبراير", value: 39, color: "#0a84ff" },
+    { label: "مارس", value: 35, color: "#bf5af2" }, { label: "أبريل", value: 52, color: "#30d158" },
+    { label: "مايو", value: 61, color: "#30d158" }, { label: "يونيو", value: 74, color: "#e5202b" }
+  ]);
+
+  DuoCharts.donut("#donutChart", [
+    { label: "تطبيقات الويب", value: 45, color: "#30d158" },
+    { label: "قواعد البيانات", value: 25, color: "#0a84ff" },
+    { label: "تحليلات", value: 18, color: "#ff9f0a" },
+    { label: "أخرى", value: 12, color: "#bf5af2" }
+  ], { center: "100%" });
+
+  renderTable();
+  DuoIcons.hydrate();
+}
+
+function renderTable() {
+  const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+  const filtered = rows.filter(r => !q || r.name.toLowerCase().includes(q) || r.status.toLowerCase().includes(q));
+  document.getElementById("txBody").innerHTML = filtered.map(r =>
+    `<tr><td>${r.name}</td><td><span class="duo-badge ${r.badge}">${r.status}</span></td><td style="font-variant-numeric:tabular-nums">${r.val}</td></tr>`
+  ).join("");
+}
+
+function refreshData() {
+  rows = rows.map(r => ({ ...r }));
+  renderAll();
+  DuoMotion.confetti();
+  DuoApp.toast("تم تحديث اللوحة محلياً بدون إنترنت");
+}
+
+window.addEventListener("load", renderAll);
+window.addEventListener("resize", renderAll);
+</script>
+</body>
+</html>

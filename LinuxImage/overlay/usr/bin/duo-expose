@@ -1,0 +1,10 @@
+#!/bin/sh
+# duo-expose PORT: makes a server inside this Linux reachable from the phone's network (port 8090 on the phone).
+[ -n "$1" ] || { echo "usage: duo-expose PORT   (then open http://PHONE-IP:8090)"; exit 1; }
+echo "duo-expose: 127.0.0.1:$1 -> phone:8090. Ctrl-C stops."
+trap 'kill 0' INT TERM
+# Each worker holds one idle connection to the phone; the phone pairs it with the next visitor.
+for i in 1 2 3 4; do
+  ( while true; do nc 10.0.0.1 7001 -e nc 127.0.0.1 "$1" 2>/dev/null; sleep 0.2; done ) &
+done
+wait

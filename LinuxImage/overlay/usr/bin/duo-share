@@ -1,0 +1,5 @@
+#!/bin/sh
+# duo-share FILE: sends a file to the Files app on the phone (DuoLM > Linux).
+[ -f "$1" ] || { echo "usage: duo-share FILE"; exit 1; }
+name=$(basename "$1" | tr -c 'A-Za-z0-9._\n-' '_')
+cp "$1" "/mnt/phone/share-$name" && echo "SHARE share-$name" > /dev/ttyS1 && echo "shared: $name"
